@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>Wanderwise — Turn Your Website into an Android App</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--teal:#dff6f2;--ink:#243b53;--muted:#627d98;--line:#d9e2ec;--bg:#f4f7fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(130deg,#102a43,#1769aa);color:white;padding:48px 20px}
+.wrap{max-width:960px;margin:auto;padding:0 20px}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 14px}header p{max-width:720px;color:#e6f1fa;margin:0}
+main{padding:28px 0 60px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 5px 20px #102a4309}
+h2{color:var(--navy);margin:0 0 12px;font-size:1.45rem}h3{color:var(--navy);margin:20px 0 8px}p{margin:8px 0}li{margin:7px 0}
+a{color:var(--blue);overflow-wrap:anywhere}.tag{display:inline-block;background:#e8f2fb;color:#14558a;border-radius:999px;padding:4px 11px;font-size:.83rem;font-weight:700}
+.note{background:var(--teal);border-left:4px solid #16a085;padding:14px 16px;border-radius:8px;margin:14px 0}
+.warn{background:#fff6e5;border-left:4px solid #e0a12e;padding:14px 16px;border-radius:8px;margin:14px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2f7;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{background:#102a43;color:#e6f1fa;padding:18px;border-radius:12px;overflow:auto;white-space:pre;line-height:1.5;font-size:13px}
+pre code{background:transparent;padding:0;color:inherit}
+.copy{border:0;background:#1769aa;color:white;padding:9px 13px;border-radius:8px;font-weight:650;cursor:pointer;margin:4px 0 12px}
+.step{display:flex;gap:14px;align-items:flex-start}.num{flex:0 0 34px;height:34px;border-radius:50%;background:#1769aa;color:white;display:grid;place-items:center;font-weight:800}
+.small{color:var(--muted);font-size:.94rem}.checklist label{display:block;padding:6px 0}.checklist input{margin-right:9px}
+footer{color:var(--muted);text-align:center;padding:20px}
+@media(max-width:600px){.card{padding:18px}.step{gap:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="tag">ANDROID APP GUIDE</span>
+<h1>Turn Wanderwise into an Android app</h1>
+<p>A practical, beginner-friendly guide to package your existing AI Smart Travel Planner website as an Android application using Android Studio and a WebView.</p>
+<p style="margin-top:18px"><strong>Website:</strong> <a style="color:#fff" href="https://adarsh007743.github.io/AI-Smart-Travel-Planner-1/" target="_blank" rel="noopener">adarsh007743.github.io/AI-Smart-Travel-Planner-1</a></p>
+</div></header>
+<main class="wrap">
+<section class="card">
+<h2>What you will build</h2>
+<p>An Android app called <strong>Wanderwise</strong> that opens your existing website in an app window, rather than making users open a browser first. Your site currently redirects to its hosted travel-planner page, so the app will load the website URL and follow that redirect.</p>
+<div class="note"><strong>Recommended route:</strong> Android Studio + Kotlin WebView. It is the simplest way to wrap your current hosted website without rebuilding its travel-planning features.</div>
+<div class="warn"><strong>Important:</strong> This guide creates the Android app project; it does not compile or sign an APK automatically. You will use Android Studio on a computer to build the APK. Your website must remain online for the app to display it.</div>
+</section>
+
+<section class="card">
+<h2>Before you start</h2>
+<ul>
+<li>A Windows, macOS, or Linux computer.</li>
+<li>Internet connection.</li>
+<li><a href="https://developer.android.com/studio" target="_blank" rel="noopener">Android Studio</a> installed.</li>
+<li>Your website published and working in a mobile browser.</li>
+<li>An Android phone or Android Emulator for testing.</li>
+</ul>
+</section>
+
+<section class="card">
+<div class="step"><div class="num">1</div><div><h2>Create a new Android project</h2>
+<ol>
+<li>Open Android Studio and choose <strong>New Project</strong>.</li>
+<li>Select <strong>Empty Views Activity</strong> (not the Compose template).</li>
+<li>Set Name to <code>Wanderwise</code>.</li>
+<li>Set Package name to something unique, for example <code>com.example.wanderwise</code>. Change <code>example</code> to your own organisation or developer name before publishing.</li>
+<li>Choose <strong>Kotlin</strong> as the language and a suitable minimum SDK (Android 7.0 / API 24 or later is a reasonable starting point).</li>
+<li>Click <strong>Finish</strong> and wait for Gradle sync to complete.</li>
+</ol></div></div>
+</section>
+
+<section class="card">
+<div class="step"><div class="num">2</div><div><h2>Allow internet access</h2>
+<p>Open <code>app/src/main/AndroidManifest.xml</code>. Add the INTERNET permission directly below the opening <code>&lt;manifest&gt;</code> line and above <code>&lt;application&gt;</code>:</p>
+<pre><code>&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</code></pre>
+<p>Inside the existing <code>&lt;application&gt;</code> tag, make sure the app label is Wanderwise. Keep the other attributes Android Studio generated.</p>
+<pre><code>android:label="Wanderwise"</code></pre>
+</div></div>
+</section>
+
+<section class="card">
+<div class="step"><div class="num">3</div><div><h2>Add the WebView layout</h2>
+<p>Open <code>app/src/main/res/layout/activity_main.xml</code> and replace its contents with:</p>
+<button class="copy" data-copy="layout">Copy layout code</button>
+<pre><code id="layout">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"&gt;
+
+    &lt;WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" /&gt;
+
+&lt;/FrameLayout&gt;</code></pre>
+</div></div>
+</section>
+
+<section class="card">
+<div class="step"><div class="num">4</div><div><h2>Configure the app to open your website</h2>
+<p>Open <code>app/src/main/java/your/package/name/MainActivity.kt</code>. Replace its contents with the code below. If your package name is different, keep the <code>package</code> line Android Studio created for your project.</p>
+<button class="copy" data-copy="kotlin">Copy Kotlin code</button>
+<pre><code id="kotlin">package com.example.wanderwise
+
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var webView: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        webView = findViewById(R.id.webView)
+
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.loadsImagesAutomatically = true
+        webView.webChromeClient = WebChromeClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                // Keep website navigation and its redirects inside the app.
+                return false
+            }
+        }
+
+        if (savedInstanceState == null) {
+            webView.loadUrl(
+                "https://adarsh007743.github.io/AI-Smart-Travel-Planner-1/"
+            )
+        } else {
+            webView.restoreState(savedInstanceState)
+        }
+
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        finish()
+                    }
+                }
+            }
+        )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        webView.saveState(outState)
+        super.onSaveInstanceState(outState)
+    }
+}</code></pre>
+<div class="warn"><strong>Package name check:</strong> The first line of the Kotlin file must match your actual package name. If Android Studio generated a different one, use that instead of <code>com.example.wanderwise</code>.</div>
+<p class="small">This example enables JavaScript and DOM storage because many modern web apps need them. Only load websites you trust. Do not add a JavaScript bridge unless you have a specific, secure native-app requirement.</p>
+</div></div>
+</section>
+
+<section class="card">
+<div class="step"><div class="num">5</div><div><h2>Run and test the app</h2>
+<ol>
+<li>Connect an Android phone with USB debugging enabled, or start an Android Emulator.</li>
+<li>In Android Studio, select your device from the device list.</li>
+<li>Press the green <strong>Run ▶</strong> button.</li>
+<li>Check that Wanderwise loads, links work, and the website's redirect stays inside the app.</li>
+<li>Test the phone's Back button, forms, maps, sign-in (if used), and any location or file-upload features your website needs.</li>
+</ol>
+<div class="note">If a feature does not work inside WebView, check Android Studio's Logcat and the website's browser console. Some browser features, such as file picking, camera, location, or external sign-in, may need extra Android permissions and WebChromeClient handling.</div>
+</div></div>
+</section>
+
+<section class="card">
+<div class="step"><div class="num">6</div><div><h2>Build an APK you can install</h2>
+<ol>
+<li>In Android Studio, choose <strong>Build → Build Bundle(s) / APK(s) → Build APK(s)</strong>.</li>
+<li>Wait for the build to finish and click the <strong>locate</strong> link in the notification.</li>
+<li>The debug APK is usually in <code>app/build/outputs/apk/debug/app-debug.apk</code>.</li>
+<li>Transfer that APK to your Android phone and install it. You may need to allow installation from that file manager.</li>
+</ol>
+<p><strong>For sharing publicly:</strong> use <strong>Build → Generate Signed Bundle / APK</strong>, create and safely back up your signing key, and build a signed Android App Bundle (AAB) for Google Play. Never share your keystore or passwords.</p>
+</div></div>
+</section>
+
+<section class="card">
+<h2>Final checklist</h2>
+<div class="checklist">
+<label><input type="checkbox"> Website opens in the app.</label>
+<label><input type="checkbox"> Redirects and internal links stay in the app.</label>
+<label><input type="checkbox"> Back button works as expected.</label>
+<label><input type="checkbox"> Travel planner forms and results work.</label>
+<label><input type="checkbox"> App name and icon are set.</label>
+<label><input type="checkbox"> Signed release build is tested before publishing.</label>
+</div>
+</section>
+
+<section class="card">
+<h2>Useful official resources</h2>
+<ul>
+<li><a href="https://developer.android.com/studio" target="_blank" rel="noopener">Download Android Studio</a></li>
+<li><a href="https://developer.android.com/develop/ui/views/layout/webapps/webview" target="_blank" rel="noopener">Android Developers: Build web apps in WebView</a></li>
+<li><a href="https://developer.android.com/studio/run" target="_blank" rel="noopener">Run your app on a device or emulator</a></li>
+<li><a href="https://developer.android.com/studio/build/building-cmdline" target="_blank" rel="noopener">Android build documentation</a></li>
+</ul>
+<p class="small">This is a WebView wrapper, not a full native rewrite. The planner's features and data remain provided by your hosted website. If you later want deeper native features, offline access, push notifications, or an iPhone version, plan those as separate development work.</p>
+</section>
+<footer>Wanderwise • Android app conversion guide</footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(button=>{
+  button.addEventListener('click', async ()=>{
+    const target=document.getElementById(button.dataset.copy);
+    try{
+      await navigator.clipboard.writeText(target.textContent);
+      button.textContent='Copied!';
+      setTimeout(()=>button.textContent='Copy '+(button.dataset.copy==='layout'?'layout':'Kotlin')+' code',1500);
+    }catch(e){
+      button.textContent='Select the code and copy it';
+    }
+  });
+});
+</script>
+</body>
+</html>
